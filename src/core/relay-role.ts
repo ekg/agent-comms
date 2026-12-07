@@ -149,7 +149,13 @@ export class RelayRole {
   private reconcile(): void {
     this.transition = this.transition
       .then(async () => {
-        const wanted = this.eligible && this.upstream;
+        // Local patch: AGENT_COMMS_RELAY_ROLE=off never serves the relay role.
+        // Upstream has no knob for this (see our issue draft: relay offers gossip
+        // RFC1918 addresses; the lan tier outranks the operator's configured hub).
+        const wanted =
+          this.eligible &&
+          this.upstream &&
+          process.env.AGENT_COMMS_RELAY_ROLE !== "off";
         if (wanted && this.server !== undefined) this.frontClients(this.server);
         if (wanted && this.server === undefined) {
           const server = new RelayServer({
